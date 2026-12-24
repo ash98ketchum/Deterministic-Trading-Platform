@@ -163,3 +163,29 @@ ETHUSDT   5s      36287     6393    15 |   29874   60.07% +- 0.52   +9.15% +- 0.
   strongest calls were worth no more than before, far below the cost.
 - The recording has holes: the laptop slept for about 8.7 of the 19.5 hours, mostly at
   night. The program reconnected 46 times and every later audit matched.
+
+### 24 December 2026, the real model is frozen
+
+**Recording.** The session from 23 December ended after 22.4 hours instead of 24, when the
+computer restarted. It slept for part of that time, so 13.0 hours of data remain. A replay
+gives the same hash as the live run (`d88ec8c332085673`).
+
+**Held-back test.** A trial model was fitted on the first 70% of the session's time span and
+scored on the rest:
+
+```
+symbol   ahead  predicted  no move  lost |  scored   right            vs one-way guess | strong calls right     avg move, strong
+BTCUSDT   1s       8215     5623     2 |    2588   72.49% +- 1.34   +21.91% +- 1.81  | 83.57% of 207          +0.170 bps
+BTCUSDT   5s       8215     2349    10 |    5851   62.04% +- 1.03   +11.93% +- 1.90  | 74.40% of 414          +0.400 bps
+ETHUSDT   1s       8199     5433     3 |    2761   71.89% +- 1.34   +21.70% +- 1.90  | 84.56% of 136          +0.273 bps
+ETHUSDT   5s       8199     1949    10 |    6235   62.42% +- 1.02   +10.54% +- 2.03  | 65.25% of 236          +0.325 bps
+```
+
+On the same hours the preview model, trained on only 24 minutes, was as good: 72.1%, 62.0%,
+71.9% and 63.8%. More training data did not help; the relationship is simple and stable.
+
+**Model.** `models/v1.model`, fitted on the whole session as planned, id `fad9405516bb9680`.
+SHA-256 `fad9405516bb9680154ddd5aa6f7f833e99699400226037384344c9c243614b9`.
+
+**Live run.** Started 24 December 2026, 09:52:59 UTC, under the rules above. If it is
+interrupted, it is continued with the same model and all sessions are scored together.
