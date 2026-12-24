@@ -1,1 +1,264 @@
-# Deterministic-Trading-Platform
+# Deterministic Trading Platform (C++20)
+
+A real-time trading simulator for crypto. It records live Binance trades and order-book
+updates, maintains and audits its own order book, predicts short-term price direction, and
+paper-trades strategies with fees, delay, partial fills, risk limits and a kill switch.
+Live runs and replays produce identical results.
+
+## Results so far
+
+| | |
+|---|---|
+| Order-book accuracy | 1,286 audits against independent snapshots, 0 mismatches, 0 gaps in 770,000 updates |
+| Replay speed | 3.8 million recorded events in about 9 seconds, on a laptop |
+| Manual kill switch | 13 ms from request to stop, in one live test |
+| Automated checks | 329, including strategies that send random orders to break the risk limits |
+
+Share of direction calls that were right, on data the model had not seen:
+
+| | Right | Scored calls | Better than always guessing one way |
+|---|---|---|---|
+| BTC, 1 second ahead | 66.8% ± 0.6 | 14,184 | +16.7 points |
+| BTC, 5 seconds ahead | 58.2% ± 0.5 | 29,113 | +8.1 points |
+| ETH, 1 second ahead | 70.4% ± 0.6 | 14,894 | +19.3 points |
+| ETH, 5 seconds ahead | 60.1% ± 0.5 | 29,874 | +9.2 points |
+
+**This is not a profitable strategy.** The strongest calls are worth 0.2 to 0.3 bps on
+average, and a round trip costs about 20 bps in fees. The calls come from replaying a
+recording, not from a live run, and calls where the price did not move (about 60% at one
+second, 20% at five) are not scored. Details, rules and failures: [RESEARCH.md](RESEARCH.md).
+
+It uses Binance's public market-data hosts. There is no account, no API key and
+no code that can place an order. The websocket client, JSON reader and order
+book are written from scratch; the only libraries are OpenSSL (TLS) and zstd
+(compression).
+
+## Build and run
+
+Needs macOS with the Xcode command line tools, plus `brew install openssl@3 zstd`.
+
+```bash
+make -j6 && make test
+```
+
+```bash
+./build/recorder --symbols BTCUSDT,ETHUSDT
+```
+
+Ctrl-C stops it cleanly and prints a report. Then replay what was recorded:
+
+```bash
+./build/replay data/<session>
+```
+
+The `hash` line must match the one the recorder printed.
+
+Paper-trade a strategy live. All fills are simulated; no orders are sent:
+
+```bash
+./build/recorder --strategy imbalance:levels=5,threshold_ppm=600000
+```
+
+Then prove that a replay produces the same orders, fills and fees:
+
+```bash
+./build/replay data/<session> --verify
+```
+
+Backtest over any session recorded earlier:
+
+```bash
+./build/replay data/<session> --strategy imbalance --sim fee_ppm=1000,latency_ms=200 --journal out.csv
+```
+
+For long recordings, use the detached launcher. It keeps going after the terminal
+or app is closed, as long as the Mac has power and its lid is open:
+
+```bash
+scripts/record_detached.sh --seconds 86400
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--symbols` | `BTCUSDT,ETHUSDT` | Comma-separated symbols |
+| `--out` | `data` | Where session folders are created |
+| `--strategy` | none | Strategy to run, as `name:key=value,...` |
+| `--sim` | see below | Simulated exchange settings, as `key=value,...` |
+| `--risk` | see below | Risk limits, as `key=value,...` |
+| `--seconds` | `0` | Stop after N seconds (0: until Ctrl-C) |
+| `--check-every` | `60` | Seconds between order-book audits (0: off) |
+| `--test-drop-every` | `0` | Fault injection: lose one depth message every N seconds |
+| `--test-cut-every` | `0` | Fault injection: cut the connection every N seconds |
+
+| `--sim` key | Default | Meaning |
+|---|---|---|
+| `fee_ppm` | `1000` | Fee in millionths of the trade value (1000 = 0.1%) |
+| `latency_ms` | `200` | Round trip: order out plus market data back |
+| `cash` | `10000` | Starting cash, shared by all symbols |
+| `min_notional` | `5` | Smallest order value accepted |
+
+## How it works
+
+```
+websocket --+
+            +--> Record --> event log (disk)
+REST -------+       |
+kill file --+       +-----> Engine --> Strategy --> Risk gate --> Simulator --> journal.csv
+                              ^
+event log --> replay ---------+   (same code)
+```
+
+**Building the book.** The exchange sends changes, not the whole book. The
+engine buffers changes, asks for a full snapshot, drops changes the snapshot
+already contains, and applies the rest in order. Every change carries an id
+range that must continue the previous one. If it does not, something was missed,
+so the book is thrown away and rebuilt instead of being silently wrong.
+
+**Auditing the book.** Every `--check-every` seconds an independent snapshot is
+downloaded, brought to the same update id, and compared with our book: the top
+100 levels on both sides must match exactly. A mismatch is counted and forces a
+rebuild.
+
+**Determinism.** The engine does no I/O, never reads a clock and uses integer
+prices. Every input is recorded before it is processed, in processing order, so
+a replay sees exactly what the live run saw. `--verify` compares every order, fill
+and fee, and also a hash of every order-book change.
+
+**Strategies.** A strategy ([strategy.hpp](src/strategy.hpp)) gets callbacks for
+book changes, trades, a lost book and finished orders, and returns orders. The only time it can
+see is the recorded receive time. All settings are written at the top of
+`journal.csv`, so `--verify` always rebuilds exactly what ran.
+
+**Simulated fills.** ([simulator.hpp](src/simulator.hpp)) An order meets the first
+book received at least `latency_ms` after it was sent. It takes displayed quantity
+from the best price up to its limit, and the rest is cancelled. Quantity already
+taken is not available again until the exchange changes that price level. Buys need
+cash, sells need the asset, and rounding always goes against us. P&L values open
+positions at the best bid, less the fee to sell them.
+
+**No look-ahead.** The tests cut sessions at many points and require every
+decision before the cut to be unchanged. A strategy that used future data would
+fail.
+
+**Files.** One folder per session, one file per UTC hour. Each file is a series
+of checksummed zstd frames, flushed about every 5 seconds, so a crash loses only
+the last few seconds. Replay a session as a whole: later files continue the book
+from earlier ones.
+
+## Risk limits and kill switch
+
+Every order passes the risk gate ([risk.hpp](src/risk.hpp)). A strategy cannot go around
+it or change it. To stop all trading by hand:
+
+```bash
+touch data/KILL
+```
+
+Running strategies stop within a fraction of a second, and none can start until the file is
+deleted. Recording and predictions continue. The kill is recorded like market data, so
+replays stop at the same point.
+
+| `--risk` key | Default | What happens at the limit |
+|---|---|---|
+| `max_order` | `1000` | A buy worth more is refused |
+| `max_position` | `2000` | Refused if one symbol would be worth more, counting buys on their way |
+| `max_exposure` | `5000` | The same for all symbols together |
+| `collar_ppm` | `5000` | Refused if the limit price is more than 0.5% past the best price |
+| `max_orders` | `60` | Refused beyond this many orders in any 60 seconds |
+| `max_age_ms` | `2000` | Refused if the market data is older, or the clock is off by more |
+| `max_blocked` | `20` | **Kill** if more orders than this are refused in 60 seconds |
+| `max_loss` | `100` | **Kill** at this loss since the start, after fees |
+| `max_drawdown` | `200` | **Kill** at this fall from the highest account value |
+| `flatten` | `1` | After a kill, sell everything held (0: keep it) |
+
+A failed book audit also pulls the kill switch. Refusals caused by old or missing data do
+not count towards `max_blocked`. A kill lasts for the rest of the run.
+
+Only buys have size and position limits, because a sell can only reduce the position and
+must always be possible. The tests run strategies that send random nonsense and check the
+limits from the journal alone.
+
+## Signal research
+
+Rules, results and failures are in [RESEARCH.md](RESEARCH.md). In short: short-term
+direction is predictable on unseen data, but the moves are far smaller than a 0.1%
+fee. To reproduce:
+
+```bash
+./build/history BTCUSDT 2025-12-23 365 data/history/BTCUSDT_1m.csv
+```
+
+```bash
+./build/history ETHUSDT 2025-12-23 365 data/history/ETHUSDT_1m.csv
+```
+
+```bash
+./build/research_bars
+```
+
+```bash
+./build/research_ticks data/<training session> data/<test session>
+```
+
+## Prediction scoreboard
+
+A frozen model predicts once per second, live, whether each price will be higher or
+lower after 1 and 5 seconds. It never trades. Every call is logged before its outcome.
+
+Freeze a model. The file is never overwritten, and its id is the start of its SHA-256:
+
+```bash
+./build/train models/v1.model data/<session>
+```
+
+Predict live:
+
+```bash
+scripts/record_detached.sh --seconds 86400 --strategy predict:models/v1.model
+```
+
+Score it, refreshing `scoreboard.html` every 30 seconds:
+
+```bash
+./build/scoreboard data/<session>/journal.csv --html scoreboard.html --every 30
+```
+
+Several journals of the same model can be scored together.
+
+What stops the score from being flattering:
+
+- The model id is in the journal. A changed model file is refused.
+- Calls made up to the end of the training data are left out.
+- Outcomes are recomputed from the logged prices. A wrong label, a missing or repeated
+  prediction, or a score that came too early stops the program.
+- `replay --verify` recomputes every call and price from the recording, so prices
+  that were forged consistently are caught there. The scoreboard alone cannot see that.
+- The page says whether it shows a live run or a replay.
+- Calls lost to a data gap and calls with no price change are counted and shown.
+
+None of this proves to an outsider *when* the model was frozen. For that, publish the
+model file or its id (for example in a public Git commit) before the live run starts.
+
+## Known limits
+
+- The `imbalance` strategy is an example that exercises the framework. It has not
+  been shown to predict anything or to make money.
+- Fills are simulated. Real orders would also move the market, and other traders
+  would react to them; neither is modelled. This matters more for larger orders.
+- Long only, and only orders that trade immediately: no short selling and no
+  resting orders, so no maker fees or queue position.
+- Loss limits are triggers, not guarantees. Selling takes time and costs fees and spread, so
+  the final loss is somewhat larger than the limit, and much larger if the price jumps.
+- After a kill, nothing can be sold while market data is missing. If the program itself dies,
+  its simulated positions die with it; a real account would need protection on the exchange.
+- A restart begins with a fresh account and fresh limits, unless `data/KILL` exists.
+- `latency_ms` is an assumption, not a measurement of this connection. Fees are
+  charged in quote currency; Binance normally takes them from the asset bought.
+- A snapshot covers 5,000 levels per side. After a very large price move the
+  book can lack untouched levels beyond that range; an audit catches this once
+  it reaches the top 100, and the book is rebuilt.
+- Trades that happen while disconnected are counted as missing, not downloaded
+  afterwards.
+- Book changes arrive in 100 ms batches, so faster dynamics are not visible.
+- Binance closes every connection after 24 hours. The recorder reconnects, which
+  leaves a short hole that is counted.
