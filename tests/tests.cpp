@@ -157,6 +157,47 @@ static void audits() {
     CHECK(d.stats().checks_skipped == 1 && d.live());
 }
 
+// The price leaves the range the first snapshot covered: levels that never
+// changed are missing until a refresh brings them in.
+static void refreshes() {
+    const auto start = [] {
+        SymbolBook s;
+        s.on_snapshot({100, {{10, 1}}, {{20, 1}}});           // knows nothing above 20
+        s.on_update(upd(101, 101, {{11, 1}}));
+        return s;
+    };
+    const Snapshot full{101, {{11, 1}, {10, 1}}, {{20, 1}}};
+    auto a = start();
+    a.on_check(Snapshot(full), true);
+    CHECK(a.stats().checks_ok == 1 && a.stats().refreshes == 1 && a.live() && a.last_id() == 101);
+    a.on_update(upd(102, 102, {{12, 1}}));                     // continues without a gap
+    CHECK(a.live() && a.stats().depth_gaps == 0 && a.book().bids.at(0) == (Level{12, 1}));
+
+    // More than 100 levels: the far ones are not audited, but must be renewed.
+    std::vector<Level> near, all;
+    for (int64_t p = 20; p < 120; ++p) near.push_back({p, 1});
+    all = near;
+    all.push_back({150, 7});
+    SymbolBook b;
+    b.on_snapshot({100, {{10, 1}}, near});
+    b.on_update(upd(101, 101, {}));
+    b.on_check({103, {{10, 1}, {9, 4}}, all}, true);           // ahead of us: waits
+    CHECK(b.stats().refreshes == 0 && b.book().asks.size() == 100);
+    b.on_update(upd(102, 103, {{9, 4}}));
+    CHECK(b.stats().refreshes == 1 && b.book().asks.size() == 101 && b.book().asks.at(100) == (Level{150, 7}));
+    b.on_check({103, {{10, 1}, {9, 4}}, all});                 // a plain audit replaces nothing
+    CHECK(b.stats().refreshes == 1 && b.stats().checks_ok == 2);
+
+    auto c = start();                                          // a refresh must not hide a wrong book
+    c.on_check({101, {{11, 2}, {10, 1}}, {{20, 1}}}, true);
+    CHECK(c.stats().checks_failed == 1 && c.stats().refreshes == 0 && !c.live());
+    auto d = start();                                          // lost data in between: ignored
+    d.on_check(Snapshot(full), true);
+    d.on_disconnect();
+    d.on_check(Snapshot(full), true);
+    CHECK(!d.live() && d.stats().refreshes == 1 && d.stats().checks_skipped == 1);
+}
+
 static void trades() {
     SymbolBook s;
     for (int64_t id : {5, 6, 9, 9}) s.on_trade({0, id, 1, 1, false});
@@ -237,7 +278,7 @@ static void recording() {
 }
 
 int main() {
-    fixed(); book_basic(); book_random(); sync_rules(); snapshot_across_disconnect(); audits(); trades(); json(); websocket(); recording();
+    fixed(); book_basic(); book_random(); sync_rules(); snapshot_across_disconnect(); audits(); refreshes(); trades(); json(); websocket(); recording();
     std::printf("%d checks, %d failed\n", checks, failures);
     return failures ? 1 : 0;
 }

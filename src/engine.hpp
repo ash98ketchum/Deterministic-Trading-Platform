@@ -30,6 +30,7 @@ struct SymbolStats {
     uint64_t trades_missing = 0;   // holes in the trade id sequence
     uint64_t trades_out_of_order = 0;
     uint64_t checks_ok = 0, checks_failed = 0, checks_skipped = 0;
+    uint64_t refreshes = 0;        // audits that also renewed the far levels
 };
 
 // One symbol's book, built from a REST snapshot plus websocket diffs.
@@ -95,9 +96,14 @@ public:
 
     // Audit: build a second book from an independent snapshot, bring it to the
     // same update id as ours, and require the top levels to match exactly.
-    void on_check(Snapshot&& s) {
+    //
+    // refresh: s is a full snapshot; if the audit passes, continue from it. A book
+    // only knows the levels its first snapshot covered plus those that changed
+    // since, so after a large price move untouched levels would be missing.
+    void on_check(Snapshot&& s, bool refresh = false) {
         if (!live_ || check_) { ++stats_.checks_skipped; return; }
         check_ = std::move(s);
+        refresh_ = refresh;
         resolve_check();
     }
 
@@ -154,13 +160,17 @@ private:
         }
         // The snapshot is older than the update history we keep: inconclusive.
         if (id != last_id_) { ++stats_.checks_skipped; return; }
-        if (same_top(book_, other, kCheckDepth)) { ++stats_.checks_ok; return; }
+        if (same_top(book_, other, kCheckDepth)) {
+            ++stats_.checks_ok;
+            if (refresh_) { book_ = std::move(other); ++stats_.refreshes; }
+            return;
+        }
         ++stats_.checks_failed;
         invalidate();
     }
 
     OrderBook book_;
-    bool live_ = false, in_flight_ = false, discard_next_snapshot_ = false;
+    bool live_ = false, in_flight_ = false, discard_next_snapshot_ = false, refresh_ = false;
     int64_t last_id_ = 0, last_trade_ = -1;
     std::deque<DepthUpdate> pending_, recent_;
     std::optional<Snapshot> check_;
@@ -214,6 +224,7 @@ private:
                 break;
             }
             case RecType::Check: find(r.symbol).on_check(parse_snapshot(r.payload)); break;
+            case RecType::Refresh: find(r.symbol).on_check(parse_snapshot(r.payload), true); break;
             default: throw std::runtime_error("engine: unknown record type");
         }
     }

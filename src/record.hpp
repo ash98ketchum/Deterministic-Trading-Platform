@@ -30,6 +30,7 @@ enum class RecType : uint8_t {
     Check = 4,         // payload: raw REST body, used to audit the book
     Disconnected = 5,  // payload: reason
     Kill = 6,          // someone pulled the kill switch; payload: how
+    Refresh = 7,       // payload: raw REST body, audits the book and then replaces it
 };
 
 struct Record {

@@ -5,28 +5,31 @@ updates, maintains and audits its own order book, predicts short-term price dire
 paper-trades strategies with fees, delay, partial fills, risk limits and a kill switch.
 Live runs and replays produce identical results.
 
-## Results so far
+## Results
 
-| | |
-|---|---|
-| Order-book accuracy | 1,286 audits against independent snapshots, 0 mismatches, 0 gaps in 770,000 updates |
-| Replay speed | 3.8 million recorded events in about 9 seconds, on a laptop |
-| Manual kill switch | 13 ms from request to stop, in one live test |
-| Automated checks | 329, including strategies that send random orders to break the risk limits |
-
-Share of direction calls that were right, on data the model had not seen:
+Live prediction run, 24 to 25 December 2026. The model was frozen before the run and
+published about 22 minutes into it, and every call was logged before its outcome:
 
 | | Right | Scored calls | Better than always guessing one way |
 |---|---|---|---|
-| BTC, 1 second ahead | 66.8% ± 0.6 | 14,184 | +16.7 points |
-| BTC, 5 seconds ahead | 58.2% ± 0.5 | 29,113 | +8.1 points |
-| ETH, 1 second ahead | 70.4% ± 0.6 | 14,894 | +19.3 points |
-| ETH, 5 seconds ahead | 60.1% ± 0.5 | 29,874 | +9.2 points |
+| BTC, 1 second ahead | 64.6% ± 0.5 | 22,778 | +14.6 points |
+| BTC, 5 seconds ahead | 57.1% ± 0.4 | 39,854 | +7.0 points |
+| ETH, 1 second ahead | 66.3% ± 0.5 | 22,992 | +15.7 points |
+| ETH, 5 seconds ahead | 58.1% ± 0.4 | 39,789 | +7.7 points |
 
-**This is not a profitable strategy.** The strongest calls are worth 0.2 to 0.3 bps on
-average, and a round trip costs about 20 bps in fees. The calls come from replaying a
-recording, not from a live run, and calls where the price did not move (about 60% at one
-second, 20% at five) are not scored. Details, rules and failures: [RESEARCH.md](RESEARCH.md).
+**This is not a profitable strategy.** The strongest calls are worth 0.3 to 0.8 bps on
+average, and a round trip costs about 20 bps in fees. Calls where the price did not move
+(about half at one second, a tenth at five) are not scored. The laptop slept for part of
+the 24 hours, so predictions cover 12.4 of them. Rules, details and failures:
+[RESEARCH.md](RESEARCH.md).
+
+| | |
+|---|---|
+| Reproducibility | A replay of the live run gave the same 355,753 log lines and order-book hash |
+| Order-book accuracy | 1 mismatch in 3,118 audits over two long runs, explained and since fixed |
+| Replay speed | 4.5 million recorded events in about 8 seconds, on a laptop |
+| Manual kill switch | 13 ms from request to stop, in one live test |
+| Automated checks | 336, including strategies that send random orders to break the risk limits |
 
 It uses Binance's public market-data hosts. There is no account, no API key and
 no code that can place an order. The websocket client, JSON reader and order
@@ -87,6 +90,7 @@ scripts/record_detached.sh --seconds 86400
 | `--risk` | see below | Risk limits, as `key=value,...` |
 | `--seconds` | `0` | Stop after N seconds (0: until Ctrl-C) |
 | `--check-every` | `60` | Seconds between order-book audits (0: off) |
+| `--refresh-every` | `300` | Seconds between audits that also renew the whole book (0: off) |
 | `--test-drop-every` | `0` | Fault injection: lose one depth message every N seconds |
 | `--test-cut-every` | `0` | Fault injection: cut the connection every N seconds |
 
@@ -254,9 +258,9 @@ model file or its id (for example in a public Git commit) before the live run st
 - A restart begins with a fresh account and fresh limits, unless `data/KILL` exists.
 - `latency_ms` is an assumption, not a measurement of this connection. Fees are
   charged in quote currency; Binance normally takes them from the asset bought.
-- A snapshot covers 5,000 levels per side. After a very large price move the
-  book can lack untouched levels beyond that range; an audit catches this once
-  it reaches the top 100, and the book is rebuilt.
+- A snapshot covers 5,000 levels per side, about 2% of the price for BTC, and is renewed
+  every 5 minutes. If the price moves further than that in between, untouched levels can
+  be missing until the next audit or renewal.
 - Trades that happen while disconnected are counted as missing, not downloaded
   afterwards.
 - Book changes arrive in 100 ms batches, so faster dynamics are not visible.

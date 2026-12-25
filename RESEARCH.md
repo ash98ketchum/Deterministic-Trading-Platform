@@ -189,3 +189,29 @@ SHA-256 `fad9405516bb9680154ddd5aa6f7f833e99699400226037384344c9c243614b9`.
 
 **Live run.** Started 24 December 2026, 09:52:59 UTC, under the rules above. If it is
 interrupted, it is continued with the same model and all sessions are scored together.
+
+### 25 December 2026, result of the live run
+
+**Verdict: all four scores pass.** The run was planned for 24 hours and ended on schedule.
+
+```
+symbol   ahead  predicted  no move  lost |  scored   right            vs one-way guess | strong calls right     avg move, strong
+BTCUSDT   1s      44471    21687     4 |   22778   64.61% +- 0.46   +14.59% +- 0.60  | 69.54% of 1031         +0.280 bps
+BTCUSDT   5s      44471     4596    15 |   39854   57.14% +- 0.40   +7.02% +- 0.67  | 58.68% of 1752         +0.465 bps
+ETHUSDT   1s      44471    21475     2 |   22992   66.30% +- 0.47   +15.65% +- 0.67  | 73.55% of 1607         +0.352 bps
+ETHUSDT   5s      44471     4666    10 |   39789   58.12% +- 0.38   +7.73% +- 0.61  | 65.08% of 2368         +0.798 bps
+```
+
+- `replay --verify`: the same 355,753 journal lines and book hash `2a5e2ce6df24f1cd`.
+- All four are lower than on the held-back data (72%, 62%, 72%, 62%). The live numbers
+  are the ones that count.
+- Not tradable at a 20 bps cost, as before.
+- The computer slept for much of the run. Predictions cover 12.4 hours. No calls were made
+  while it slept, so the missing hours were not chosen by their results.
+- The model was committed publicly at 10:14:51 UTC, about 22 minutes after the start.
+
+**One failed audit.** On 24 December at 15:14:59 UTC the BTC book lacked three sell orders
+about 20 dollars above the best price. BTC had risen past the highest level of the last full
+snapshot, and orders beyond it that never changed were never sent. The audit caught it, the
+book was rebuilt and the kill switch was pulled (which stops orders, not predictions). The
+effect on the scores was not measured. The recorder now renews the full book every 5 minutes.

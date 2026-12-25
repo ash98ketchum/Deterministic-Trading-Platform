@@ -33,7 +33,7 @@ int64_t mono_ns() {
 // Fetches REST snapshots on its own thread so the stream is never blocked.
 class SnapshotFetcher {
 public:
-    struct Job { std::string symbol; bool check; };
+    struct Job { std::string symbol; RecType type; };
     struct Result { Job job; std::string body; };
 
     SnapshotFetcher() : thread_([this] { run(); }) {}
@@ -66,12 +66,12 @@ private:
             jobs_.pop_front();
             int wait_s = 1;
             for (;;) {  // a build snapshot is retried until it succeeds
-                if (!wait_for_budget(l, j.check ? 50 : 250)) return;
+                if (!wait_for_budget(l, j.type == RecType::Check ? 50 : 250)) return;
                 l.unlock();
                 std::string body, error;
                 int pause = wait_s;
                 try {
-                    HttpResponse h = https_get(kRestHost, "/api/v3/depth?symbol=" + j.symbol + "&limit=" + (j.check ? "1000" : "5000"));
+                    HttpResponse h = https_get(kRestHost, "/api/v3/depth?symbol=" + j.symbol + "&limit=" + (j.type == RecType::Check ? "1000" : "5000"));
                     if (h.status == 200) {
                         parse_snapshot(h.body);  // reject garbage before it is recorded
                         body = std::move(h.body);
@@ -89,7 +89,7 @@ private:
                 if (error.empty()) { results_.push_back({std::move(j), std::move(body)}); break; }
                 std::fprintf(stderr, "snapshot %s: %s, waiting %d s\n", j.symbol.c_str(), error.c_str(), pause);
                 if (cv_.wait_for(l, std::chrono::seconds(pause), [this] { return stop_; })) return;
-                if (j.check) break;  // audits are periodic anyway
+                if (j.type != RecType::Snapshot) break;  // audits are periodic anyway
                 wait_s = std::min(wait_s * 2, 30);
             }
         }
@@ -138,6 +138,7 @@ struct Options {
     std::string risk;         // risk limits
     int64_t seconds = 0;      // 0: until Ctrl-C
     int64_t check_every = 60;
+    int64_t refresh_every = 300;
     int64_t drop_every = 0;   // fault injection: discard one message every N seconds
     int64_t cut_every = 0;    // fault injection: cut the connection every N seconds
 };
@@ -155,6 +156,7 @@ Options parse_args(int argc, char** argv) {
         else if (a == "--risk") o.risk = v;
         else if (a == "--seconds") o.seconds = std::stoll(v);
         else if (a == "--check-every") o.check_every = std::stoll(v);
+        else if (a == "--refresh-every") o.refresh_every = std::stoll(v);
         else if (a == "--test-drop-every") o.drop_every = std::stoll(v);
         else if (a == "--test-cut-every") o.cut_every = std::stoll(v);
         else throw std::runtime_error("unknown option: " + a);
@@ -186,6 +188,7 @@ public:
         start_ = next_status_ = next_drop_ = next_cut_ = mono_ns();
         next_status_ += 10 * kSec;
         next_check_ = start_ + std::min<int64_t>(opt_.check_every, 10) * kSec;
+        next_refresh_ = start_ + opt_.refresh_every * kSec;
         next_drop_ += opt_.drop_every * kSec;
         int backoff = 1;
         while (!done()) {
@@ -287,11 +290,15 @@ private:
             if (opt_.cut_every && now >= next_cut_) throw NetError("test: connection cut");
 
             SnapshotFetcher::Result r;
-            while (fetcher_.poll(r)) put(r.job.check ? RecType::Check : RecType::Snapshot, r.job.symbol, r.body);
-            for (std::string& s : engine_.take_snapshot_requests()) fetcher_.request({std::move(s), false});
+            while (fetcher_.poll(r)) put(r.job.type, r.job.symbol, r.body);
+            for (std::string& s : engine_.take_snapshot_requests()) fetcher_.request({std::move(s), RecType::Snapshot});
             if (opt_.check_every && now >= next_check_) {
                 next_check_ = now + opt_.check_every * kSec;
-                for (const auto& [s, b] : engine_.books()) if (b.live()) fetcher_.request({s, true});
+                for (const auto& [s, b] : engine_.books()) if (b.live()) fetcher_.request({s, RecType::Check});
+            }
+            if (opt_.refresh_every && now >= next_refresh_) {
+                next_refresh_ = now + opt_.refresh_every * kSec;
+                for (const auto& [s, b] : engine_.books()) if (b.live()) fetcher_.request({s, RecType::Refresh});
             }
             if (now >= next_status_) { next_status_ = now + 10 * kSec; status(); }
         }
@@ -323,7 +330,7 @@ private:
     SnapshotFetcher fetcher_;
     Histogram proc_;
     std::string target_;
-    int64_t start_ = 0, next_status_ = 0, next_check_ = 0, next_drop_ = 0, next_cut_ = 0, next_kill_look_ = 0;
+    int64_t start_ = 0, next_status_ = 0, next_check_ = 0, next_refresh_ = 0, next_drop_ = 0, next_cut_ = 0, next_kill_look_ = 0;
 };
 
 }  // namespace

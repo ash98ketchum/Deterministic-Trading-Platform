@@ -23,8 +23,8 @@ inline void print_report(const Engine& e) {
         std::printf("  snapshots        %" PRIu64 " used, %" PRIu64 " too old\n", s.snapshots, s.snapshots_too_old);
         std::printf("  trades           %" PRIu64 ", %" PRIu64 " missing, %" PRIu64 " out of order\n", s.trades,
                     s.trades_missing, s.trades_out_of_order);
-        std::printf("  book audits      %" PRIu64 " ok, %" PRIu64 " FAILED, %" PRIu64 " inconclusive\n", s.checks_ok,
-                    s.checks_failed, s.checks_skipped);
+        std::printf("  book audits      %" PRIu64 " ok, %" PRIu64 " FAILED, %" PRIu64 " inconclusive, %" PRIu64 " also refreshed the book\n",
+                    s.checks_ok, s.checks_failed, s.checks_skipped, s.refreshes);
         std::printf("  crossed books    %" PRIu64 "\n", s.crossed);
     }
     std::printf("connections: %" PRIu64 ", other messages: %" PRIu64 "\n", e.connections(), e.other_messages());
