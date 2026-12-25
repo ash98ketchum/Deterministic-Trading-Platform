@@ -11,7 +11,7 @@ CXXFLAGS := -std=c++20 -O2 -ffp-contract=off -g -Wall -Wextra -Wpedantic -Isrc $
 NETLIBS  := -lssl -lcrypto
 HDRS     := $(wildcard src/*.hpp)
 
-all: build/recorder build/replay build/tests build/strategy_tests build/sim_tests build/history build/research_bars build/research_ticks build/research_tests build/train build/scoreboard build/score_tests build/risk_tests
+all: build/recorder build/replay build/tests build/strategy_tests build/sim_tests build/history build/research_bars build/research_ticks build/research_tests build/train build/scoreboard build/score_tests build/risk_tests build/research_maker build/maker_tests
 
 build/recorder: src/recorder.cpp $(HDRS) | build
 	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS) $(NETLIBS) -lzstd
@@ -39,15 +39,20 @@ build/score_tests: tests/score_tests.cpp $(HDRS) | build
 	$(CXX) $(CXXFLAGS) -fsanitize=address,undefined $< -o $@ $(LDFLAGS) -lcrypto -lzstd
 build/risk_tests: tests/risk_tests.cpp tests/market.hpp $(HDRS) | build
 	$(CXX) $(CXXFLAGS) -fsanitize=address,undefined $< -o $@ $(LDFLAGS) -lzstd
+build/research_maker: src/research_maker.cpp $(HDRS) | build
+	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS) -lcrypto -lzstd
+build/maker_tests: tests/maker_tests.cpp $(HDRS) | build
+	$(CXX) $(CXXFLAGS) -fsanitize=address,undefined $< -o $@
 build:
 	mkdir -p build
-test: build/tests build/strategy_tests build/sim_tests build/research_tests build/score_tests build/risk_tests
+test: build/tests build/strategy_tests build/sim_tests build/research_tests build/score_tests build/risk_tests build/maker_tests
 	./build/tests
 	./build/strategy_tests
 	./build/sim_tests
 	./build/research_tests
 	./build/score_tests
 	./build/risk_tests
+	./build/maker_tests
 clean:
 	rm -rf build
 .PHONY: all test clean

@@ -215,3 +215,76 @@ about 20 dollars above the best price. BTC had risen past the highest level of t
 snapshot, and orders beyond it that never changed were never sent. The audit caught it, the
 book was rebuilt and the kill switch was pulled (which stops orders, not predictions). The
 effect on the scores was not measured. The recorder now renews the full book every 5 minutes.
+
+## Market making, rules written before looking at any result (25 December 2026)
+
+Question: can resting orders, which pay low or no fees, turn the short-term signal into a
+profit where instant orders cannot? This is a research tool on recorded data. It is not
+connected to the live recorder or the risk gate.
+
+**How resting orders are simulated**
+
+- An order joins the back of the queue: everything displayed at its price is ahead of it.
+- Only trades move the queue forward. Quantity that is cancelled is assumed to have been
+  behind us, unless less is displayed than we thought was ahead.
+- A trade at a worse price, or a book that crosses our price, fills the order completely.
+- Placing and cancelling take the full latency. A new order also waits for the next book. Until a cancel arrives the order can be hit.
+- An order that would trade immediately on arrival is rejected (post-only).
+- When data is lost, orders are dropped and the position is closed at the last bid or ask.
+- Buying and selling start from a stock of coins, so the position can go up or down from it.
+  Price changes of that stock itself are not counted.
+
+**What is varied**: distance from the fair price (0, 0.5, 1, 2, 4 bps); plain quotes, quotes
+shifted against the position, and those also shifted by the frozen model `v1`; latency 10, 50
+and 200 ms. Order size 100, position limit 1,000 (USDT).
+
+**Main number: the break-even fee**, profit before fees divided by traded value. The strategy
+makes money only if the maker fee is lower. Errors come from 10-minute blocks.
+
+**Selection and test**
+
+- For each coin, take the variant with the highest break-even fee at 200 ms on the recording
+  of 23 December, among those with at least 1,000 fills.
+- Only that variant is judged, once, on the recording of 24 December. It passes if its
+  break-even fee is above zero by more than two standard errors.
+- Model `v1` was trained on the first recording, so model results there are too good. The
+  second recording is new to the model.
+- All variants are reported for the test recording afterwards, but cannot replace the choice.
+
+**Also measured**: whether adding Bitcoin's features improves the prediction of Ether, and the
+reverse (lead-lag). Fitted on the first recording, tested on the second.
+
+### 25 December 2026, result: market making fails
+
+Break-even maker fee of the chosen variants (both: 1 bps from the fair price, plain quotes,
+200 ms). Negative means a loss even without any fee.
+
+| | Recording 1 (choice) | Recording 2 (test) | Fills in the test | |
+|---|---|---|---|---|
+| BTC | -0.91 ± 0.20 bps | **-0.94 ± 0.16 bps** | 13,187 | fails |
+| ETH | -0.83 ± 0.20 bps | **-1.18 ± 0.17 bps** | 18,494 | fails |
+
+- **No variant works.** Of all 90 in the test, none with at least 100 fills is above zero by
+  two standard errors.
+- **Why: adverse selection.** The chosen quotes were filled about 0.6 to 0.7 bps better than
+  the middle price, but five seconds later the price had moved about 0.9 to 1.0 bps past
+  the fill. The gap between best bid and ask is only one or a few ticks (0.002 bps for BTC),
+  so there is almost no spread to earn.
+- **The whole market looks the same.** Five seconds after a trade, the resting side of all
+  trades was down 0.7 (BTC) and 0.9 bps (ETH) on recording 1, and 1.3 and 0.5 on recording 2.
+  This does not use our simulation.
+- **Speed did not rescue it.** 10 ms instead of 200 ms changed little. Book data in 100 ms
+  steps hides most of what real speed would give, so this does not show that speed is useless.
+- **Leaning against the position** made results steadier (smaller errors), not profitable.
+- **The model did not help clearly.** Its forecasts come once per second and are smaller than
+  the adverse move.
+- **Lead-lag:** adding the other coin's order book changed accuracy by -0.03 to -0.19 points,
+  all within two standard errors. No benefit.
+- **Fees needed.** This market maker would have to be *paid* about 1 bps per trade to break even.
+
+Two corrections made on recording 1, before recording 2 was opened: new orders now wait for
+the next book, because they could be placed on an outdated one and be hit at once; and the
+market-wide check was added. The first version had chosen a different BTC variant (leaning).
+
+Limits: queue positions are estimates and pessimistic; only two recordings, one day apart; fills
+in the moments before a lost connection are not known.

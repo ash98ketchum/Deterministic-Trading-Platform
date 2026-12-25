@@ -45,5 +45,42 @@ int main(int argc, char** argv) {
                             static_cast<long long>(kHorizonsMs[h] / 1000), test->samples[s].size(), 100 * b.zero_share, a.correlation, b.correlation,
                             100 * b.hit_all.mean(), 100 * b.hit_all.se(), 100 * b.hit_top.mean(), 100 * b.hit_top.se(), b.move_top.mean(), b.move_top.se(), 100 * b.edge.mean(), 100 * b.edge.se());
             }
+        // Lead-lag: does the other symbol's order book help? Same samples for both models.
+        if (test->names.size() == 2) {
+            std::printf("\nsymbol   hold  samples | corr own book  with the other coin's | right, own book  with the other coin's    difference\n");
+            struct Row { std::array<double, 2 * kTickFeatures> x; double move; int64_t t; };
+            const auto pair = [](const TickSampler& t, size_t s, size_t h) {
+                std::vector<Row> r;
+                const auto &own = t.samples[s], &other = t.samples[1 - s];
+                size_t j = 0;
+                for (const auto& o : own) {
+                    while (j + 1 < other.size() && other[j + 1].t_ns <= o.t_ns) ++j;  // the latest one we would have had
+                    if (other.empty() || other[j].t_ns > o.t_ns || o.t_ns - other[j].t_ns > 1'500'000'000) continue;
+                    Row w{{}, o.move[h], o.t_ns};
+                    std::copy(o.x.begin(), o.x.end(), w.x.begin());
+                    std::copy(other[j].x.begin(), other[j].x.end(), w.x.begin() + kTickFeatures);
+                    r.push_back(w);
+                }
+                return r;
+            };
+            for (size_t s = 0; s < 2; ++s)
+                for (size_t h = 0; h < 2; ++h) {
+                    const auto a = pair(*train, s, h), b = pair(*test, s, h);
+                    std::vector<Observation> seen[2];
+                    for (size_t wide : {0, 1}) {
+                        const size_t k = (wide + 1) * kTickFeatures;
+                        std::vector<double> X, y;
+                        for (const Row& r : a) { X.insert(X.end(), r.x.begin(), r.x.begin() + static_cast<std::ptrdiff_t>(k)); y.push_back(r.move); }
+                        const LinearModel m = fit_ridge(X, y, k, 0.01);
+                        for (const Row& r : b) seen[wide].push_back({r.t / 120'000'000'000, m.predict(r.x.data()), r.move});
+                    }
+                    BlockMean gain;
+                    for (size_t i = 0; i < b.size(); ++i)
+                        if (b[i].move != 0) gain.add(seen[0][i].block, ((seen[1][i].pred > 0) == (b[i].move > 0)) - static_cast<double>((seen[0][i].pred > 0) == (b[i].move > 0)));
+                    const Quality own = measure(seen[0]), both = measure(seen[1]);
+                    std::printf("%s %4llds  %6zu |    %+.3f          %+.3f             |   %.2f%%            %.2f%%             %+.2f%% +- %.2f\n", test->names[s].c_str(),
+                                static_cast<long long>(kHorizonsMs[h] / 1000), b.size(), own.correlation, both.correlation, 100 * own.hit_all.mean(), 100 * both.hit_all.mean(), 100 * gain.mean(), 100 * gain.se());
+                }
+        }
     } catch (const std::exception& e) { std::fprintf(stderr, "research_ticks: %s\n", e.what()); return 1; }
 }

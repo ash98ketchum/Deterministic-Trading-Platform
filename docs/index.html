@@ -44,6 +44,7 @@ code{font-size:14px}
 <div class="bar"><span>ETH, 5 seconds</span><div class="track"><div class="fill" style="width:3.4%"></div>0.80</div></div>
 <div class="bar"><span>Fees, buy and sell</span><div class="track"><div class="fill cost" style="width:85%"></div>20</div></div></div>
 <p>Slower signals did not help. On a year of one-minute bars, none of 24 trading rules made money after costs, so the final test data was never opened.</p>
+<p>Market making did not help either. In 90 simulated variants of resting orders, which avoid most fees, prices kept moving against the order after it was filled. That cost about 1 bps per trade, more than the model could predict.</p>
 
 <h2>How it works</h2>
 <div class="card flow"><span>Live market data</span>→<span>Recorded to disk</span>→<span>Order book</span>→<span>Strategy or model</span>→<span>Risk gate</span>→<span>Simulated exchange</span></div>
@@ -69,6 +70,6 @@ code{font-size:14px}
 </ul>
 
 <h2>Run it</h2>
-<p>It builds on macOS and Linux with two libraries, and needs no account or API key. All 336 automated checks run on Linux after every push. The <a href="https://github.com/ash98ketchum/Deterministic-Trading-Platform#build-and-run">README</a> has the commands.</p>
+<p>It builds on macOS and Linux with two libraries, and needs no account or API key. All 415 automated checks run on Linux after every push. The <a href="https://github.com/ash98ketchum/Deterministic-Trading-Platform#build-and-run">README</a> has the commands.</p>
 <p class="muted small">Not investment advice. Not affiliated with Binance.</p>
 </main></body></html>

@@ -27,13 +27,17 @@ average, and a round trip costs about 20 bps in fees. Calls where the price did 
 the 24 hours, so predictions cover 12.4 of them. Rules, details and failures:
 [RESEARCH.md](RESEARCH.md).
 
+**Market making was tested too, and also loses.** Resting orders avoid most fees, but in 90
+simulated variants the price kept moving against them after a fill: about 1 bps of loss per
+trade before any fee.
+
 | | |
 |---|---|
 | Reproducibility | A replay of the live run gave the same 355,753 log lines and order-book hash |
 | Order-book accuracy | 1 mismatch in 3,118 audits over two long runs, explained and since fixed |
 | Replay speed | 4.5 million recorded events in about 8 seconds, on a laptop |
 | Manual kill switch | 13 ms from request to stop, in one live test |
-| Automated checks | 336, including strategies that send random orders to break the risk limits |
+| Automated checks | 415, including strategies that send random orders to break the risk limits |
 
 It uses Binance's public market-data hosts. There is no account, no API key and
 no code that can place an order. The websocket client, JSON reader and order
@@ -208,6 +212,7 @@ fee. To reproduce:
 
 ```bash
 ./build/research_ticks data/<training session> data/<test session>
+./build/research_maker data/<session> models/v1.model
 ```
 
 ## Prediction scoreboard
@@ -256,7 +261,8 @@ model file or its id (for example in a public Git commit) before the live run st
 - Fills are simulated. Real orders would also move the market, and other traders
   would react to them; neither is modelled. This matters more for larger orders.
 - Long only, and only orders that trade immediately: no short selling and no
-  resting orders, so no maker fees or queue position.
+  resting orders, so no maker fees or queue position. Market making exists only as a
+  study on recordings (`research_maker`), outside the risk gate.
 - Loss limits are triggers, not guarantees. Selling takes time and costs fees and spread, so
   the final loss is somewhat larger than the limit, and much larger if the price jumps.
 - After a kill, nothing can be sold while market data is missing. If the program itself dies,
