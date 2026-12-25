@@ -68,8 +68,7 @@ function draw(){$('charts').replaceChildren();for(const h of horizons){
  const s=sv('svg',{viewBox:`0 0 ${W} ${H}`,role:'img',tabindex:0,'aria-label':`Share of right calls ${secs(h)} ahead over time. Values are in the table. Use arrow keys to step through.`});card.append(s);
  for(let v=lo;v<=hi;v+=step){if(v!==50)s.append(sv('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'var(--line)'}));s.append(sv('text',{x:L-8,y:y(v)+4,'text-anchor':'end'},v+'%'))}
  s.append(sv('line',{x1:L,x2:W-R,y1:y(50),y2:y(50),stroke:'var(--muted)','stroke-width':1.5,'stroke-dasharray':'6 4'}),sv('text',{x:W-R+6,y:y(50)+4},'Coin flip'));
- const every=Math.max(1,Math.ceil(ts.length/Math.max(2,Math.floor(W/140))));let last='';
- ts.forEach((t,i)=>{if(i%every)return;const d=day(t);s.append(sv('text',{x:x(t),y:H-8,'text-anchor':i?'middle':'start'},(d!==last?d+' ':'')+clock(t)));last=d});
+ let last='',end=-1e9;ts.forEach((t,i)=>{const d=day(t),label=(d!==last?d+' ':'')+clock(t),w=label.length*7,left=i?x(t)-w/2:x(t);if(left<end+24||left+w>W)return;s.append(sv('text',{x:x(t),y:H-8,'text-anchor':i?'middle':'start'},label));end=left+w;last=d});
  for(const r of rows){let d='',prev=null;for(const p of r.pts){d+=(prev!==null&&p.t-prev<=w*60?'L':'M')+x(p.t).toFixed(1)+' '+y(p.v).toFixed(1);prev=p.t}
   s.append(sv('path',{d,fill:'none',stroke:color(r.symbol),'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'}));
   if(r.pts.length<=24)for(const p of r.pts)s.append(sv('circle',{cx:x(p.t),cy:y(p.v),r:4,fill:color(r.symbol),stroke:'var(--surface)','stroke-width':2}))}

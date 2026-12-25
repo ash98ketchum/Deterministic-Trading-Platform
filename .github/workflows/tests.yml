@@ -1,0 +1,13 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install openssl@3 zstd
+      - run: make -j3 all
+      - run: make test

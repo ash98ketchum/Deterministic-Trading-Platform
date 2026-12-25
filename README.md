@@ -1,5 +1,9 @@
 # Deterministic Trading Platform (C++20)
 
+[![tests](https://github.com/ash98ketchum/Deterministic-Trading-Platform/actions/workflows/tests.yml/badge.svg)](https://github.com/ash98ketchum/Deterministic-Trading-Platform/actions/workflows/tests.yml)
+
+**[Project page](https://ash98ketchum.github.io/Deterministic-Trading-Platform/)** · [Scoreboard](https://ash98ketchum.github.io/Deterministic-Trading-Platform/scoreboard.html) · [Research log](RESEARCH.md)
+
 A real-time trading simulator for crypto. It records live Binance trades and order-book
 updates, maintains and audits its own order book, predicts short-term price direction, and
 paper-trades strategies with fees, delay, partial fills, risk limits and a kill switch.

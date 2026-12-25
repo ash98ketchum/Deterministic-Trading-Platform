@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deterministic Trading Platform</title>
+<meta name="description" content="A C++20 trading simulator on live Binance data: exact replay, published predictions, and an honest look at why 65% accuracy still loses money.">
+<style>
+:root{color-scheme:light;--page:#f7f7f6;--surface:#fff;--text:#191919;--muted:#666;--line:#e4e4e2;--blue:#257de0;--grey:#8a8a88;--link:#1b64be}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#111;--surface:#191919;--text:#efefef;--muted:#9c9c9c;--line:#333;--blue:#338ced;--grey:#8a8a88;--link:#6aabf1}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--text);font:17px/1.6 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:56px 20px 72px}
+h1{font-size:34px;line-height:1.15;margin:0 0 12px;font-weight:650;text-wrap:balance}h2{font-size:22px;line-height:1.3;margin:48px 0 8px;font-weight:600}
+p,li{max-width:66ch}p{margin:0 0 14px}ul,ol{padding-left:22px;margin:0 0 14px}li{margin-bottom:8px}
+a{color:var(--link)}.muted{color:var(--muted)}.small{font-size:14px}
+.links{display:flex;flex-wrap:wrap;gap:8px 20px;margin:20px 0 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;margin:16px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}th{font-weight:500;color:var(--muted);vertical-align:bottom}
+tr:last-child td{border-bottom:0}th:first-child,td:first-child{text-align:left}
+.bar{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;font-size:15px;margin:10px 0}
+.track{display:flex;align-items:center;gap:8px}.fill{height:18px;border-radius:0 4px 4px 0;background:var(--blue);flex:none}.fill.cost{background:var(--grey)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}.flow span{border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--page)}
+code{font-size:14px}
+@media (max-width:480px){h1{font-size:28px}.bar{grid-template-columns:1fr;gap:4px}th,td{padding:8px 6px;font-size:14px}}
+</style></head><body><main>
+<h1>It calls the next second right about 65% of the time. It would still lose money.</h1>
+<p>This is a trading simulator in C++20 that runs on live Binance data. It keeps its own order book, predicts where BTC and ETH prices go next, and can replay any session with exactly the same result. No real orders are ever sent.</p>
+<p class="links"><a href="https://github.com/ash98ketchum/Deterministic-Trading-Platform">Code on GitHub</a><a href="scoreboard.html">Full scoreboard</a><a href="https://github.com/ash98ketchum/Deterministic-Trading-Platform/blob/main/RESEARCH.md">Research log</a></p>
+
+<h2>The live result</h2>
+<p>For 24 hours from 24 December 2026, a frozen model said once per second whether each price would be higher or lower. Every call was logged before its outcome.</p>
+<div class="card"><table><thead><tr><th>Call</th><th>Right</th><th>Scored calls</th><th>Better than always guessing one way</th></tr></thead><tbody>
+<tr><td>BTC, 1 second</td><td>64.6% ± 0.5</td><td>22,778</td><td>+14.6 points</td></tr>
+<tr><td>BTC, 5 seconds</td><td>57.1% ± 0.4</td><td>39,854</td><td>+7.0 points</td></tr>
+<tr><td>ETH, 1 second</td><td>66.3% ± 0.5</td><td>22,992</td><td>+15.7 points</td></tr>
+<tr><td>ETH, 5 seconds</td><td>58.1% ± 0.4</td><td>39,789</td><td>+7.7 points</td></tr></tbody></table></div>
+<p class="muted small">± is one standard error over two-minute blocks. Calls where the price did not move are not scored: about half at one second and a tenth at five. The laptop slept for part of the run, so predictions cover 12.4 of the 24 hours.</p>
+
+<h2>Why it loses money</h2>
+<p>Being right is not enough. The move has to be bigger than the cost of trading it, and here it is far smaller, even for the 2 to 5% of calls the model is most sure about.</p>
+<div class="card" role="img" aria-label="Average move of the strongest calls in basis points: BTC 1 second 0.28, BTC 5 seconds 0.47, ETH 1 second 0.35, ETH 5 seconds 0.80. Fees for buying and selling: 20.">
+<p class="small muted" style="margin:0">Average move in the predicted direction, strongest calls, in basis points (0.01%)</p>
+<div class="bar"><span>BTC, 1 second</span><div class="track"><div class="fill" style="width:1.2%"></div>0.28</div></div>
+<div class="bar"><span>BTC, 5 seconds</span><div class="track"><div class="fill" style="width:2%"></div>0.47</div></div>
+<div class="bar"><span>ETH, 1 second</span><div class="track"><div class="fill" style="width:1.5%"></div>0.35</div></div>
+<div class="bar"><span>ETH, 5 seconds</span><div class="track"><div class="fill" style="width:3.4%"></div>0.80</div></div>
+<div class="bar"><span>Fees, buy and sell</span><div class="track"><div class="fill cost" style="width:85%"></div>20</div></div></div>
+<p>Slower signals did not help. On a year of one-minute bars, none of 24 trading rules made money after costs, so the final test data was never opened.</p>
+
+<h2>How it works</h2>
+<div class="card flow"><span>Live market data</span>→<span>Recorded to disk</span>→<span>Order book</span>→<span>Strategy or model</span>→<span>Risk gate</span>→<span>Simulated exchange</span></div>
+<ul>
+<li><strong>Record first, then act.</strong> Every message is saved before it is processed, prices are integers, and nothing in the engine reads a clock. A replay of the live run gave the same 355,753 log lines and the same order-book hash.</li>
+<li><strong>The book is audited.</strong> Every minute it is compared with an independent snapshot from the exchange, to the exact price and quantity.</li>
+<li><strong>Fills are pessimistic.</strong> Orders wait 200 ms, pay a 0.1% fee, and can only take quantity that was really on display.</li>
+<li><strong>No order skips the risk gate.</strong> It limits size, exposure, price and order rate, and a kill switch stops everything. In one live test it took 13 ms.</li>
+</ul>
+
+<h2>How the score is kept honest</h2>
+<ul>
+<li>The pass mark was written down before the run: above 51% and above a one-way guess, both by more than two standard errors.</li>
+<li>The model file has a fingerprint, <code>fad9405516bb9680</code>, which every log carries. It was committed publicly about 22 minutes into the run.</li>
+<li>The scoreboard recomputes each outcome from the logged prices and leaves out anything from the training period.</li>
+</ul>
+
+<h2>What went wrong</h2>
+<ul>
+<li><strong>The order book was once incomplete.</strong> BTC rose past the edge of the last full snapshot, and three sell orders were missing. One of 3,118 audits caught it. The book is now renewed every five minutes.</li>
+<li><strong>Live accuracy was lower than in testing.</strong> The held-back test gave 62 to 72%, the live run 57 to 66%. The live numbers are the ones to believe.</li>
+<li><strong>The laptop kept falling asleep.</strong> The next long run belongs on a server.</li>
+</ul>
+
+<h2>Run it</h2>
+<p>It needs macOS and two libraries, and no account or API key. The <a href="https://github.com/ash98ketchum/Deterministic-Trading-Platform#build-and-run">README</a> has the commands.</p>
+<p class="muted small">Not investment advice. Not affiliated with Binance.</p>
+</main></body></html>
