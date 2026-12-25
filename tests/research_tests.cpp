@@ -2,6 +2,7 @@
 #include <random>
 
 #include "bars.hpp"
+#include "boost.hpp"
 #include "stats.hpp"
 #include "ticks.hpp"
 
@@ -129,7 +130,42 @@ static void tick_targets() {
     CHECK(std::abs(v[0].x[5] - (106.0 / 105.9 - 1) * 1e4) < 1e-6);     // return over the last second
 }
 
+// Trees find a combination that a straight line cannot, and nothing in noise.
+static void boosted_trees() {
+    std::mt19937 rng(5);
+    const auto unit = [&] { return static_cast<double>(rng()) / 4294967296.0 - 0.5; };
+    std::vector<double> X, y, noise;
+    for (int i = 0; i < 6000; ++i) {
+        const double a = unit(), b = unit(), c = unit();
+        X.insert(X.end(), {a, b, c});
+        y.push_back((a > 0) == (b > 0) ? 1 : -1);
+        noise.push_back(unit());
+    }
+    const auto corr = [&](const auto& m, const std::vector<double>& t) {
+        std::vector<Observation> o;
+        for (size_t i = 3000; i < 6000; ++i) o.push_back({static_cast<int64_t>(i / 100), m.predict(&X[i * 3]), t[i]});
+        return measure(o).correlation;
+    };
+    const std::vector<double> X1(X.begin(), X.begin() + 9000), y1(y.begin(), y.begin() + 3000), n1(noise.begin(), noise.begin() + 3000);
+    BoostedTrees m, again, none;
+    m.fit(X1, y1, 3); again.fit(X1, y1, 3); none.fit(X1, n1, 3);
+    CHECK(corr(m, y) > 0.9);
+    CHECK(std::abs(corr(fit_ridge(X1, y1, 3, 0.01), y)) < 0.1);
+    CHECK(std::abs(corr(none, noise)) < 0.08);
+    bool same = true;
+    for (size_t i = 0; i < 6000; ++i) same &= m.predict(&X[i * 3]) == again.predict(&X[i * 3]);
+    CHECK(same);
+    // One tree at full rate gives exactly the average of each side.
+    std::vector<double> x, step;
+    for (int i = 0; i < 1000; ++i) { x.push_back(i % 2); step.push_back(i % 2 ? 7 : 3); }
+    BoostedTrees one;
+    one.fit(x, step, 1, {1, 1, 10, 1.0});
+    const double lo = 0, hi = 1;
+    CHECK(std::abs(one.predict(&lo) - 3) < 1e-9 && std::abs(one.predict(&hi) - 7) < 1e-9);
+}
+
 int main() {
+    boosted_trees();
     regression(); block_errors(); drift_is_not_skill(); finds_signal_but_not_noise(); bars_do_not_see_the_future(); trading_rule(); tick_targets();
     std::printf("%d research checks, %d failed\n", checks, failures);
     return failures ? 1 : 0;

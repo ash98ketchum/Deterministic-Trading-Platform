@@ -37,7 +37,7 @@ trade before any fee.
 | Order-book accuracy | 1 mismatch in 3,118 audits over two long runs, explained and since fixed |
 | Replay speed | 4.5 million recorded events in about 8 seconds, on a laptop |
 | Manual kill switch | 13 ms from request to stop, in one live test |
-| Automated checks | 415, including strategies that send random orders to break the risk limits |
+| Automated checks | 420, including strategies that send random orders to break the risk limits |
 
 It uses Binance's public market-data hosts. There is no account, no API key and
 no code that can place an order. The websocket client, JSON reader and order
@@ -213,6 +213,7 @@ fee. To reproduce:
 ```bash
 ./build/research_ticks data/<training session> data/<test session>
 ./build/research_maker data/<session> models/v1.model
+./build/research_mix data/<training session> data/<test session>
 ```
 
 ## Prediction scoreboard

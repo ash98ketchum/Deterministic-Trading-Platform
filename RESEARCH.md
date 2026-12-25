@@ -288,3 +288,43 @@ market-wide check was added. The first version had chosen a different BTC varian
 
 Limits: queue positions are estimates and pessimistic; only two recordings, one day apart; fills
 in the moments before a lost connection are not known.
+
+## Mixture of models, rules written before looking at any result (25 December 2026)
+
+Question: does a mixture of models find larger moves than the linear model, and at what cost
+per round trip would it make money?
+
+- **Models**: the linear model (ridge); boosted decision trees (200 trees of depth 3, learning
+  rate 0.05, at least 200 samples per leaf), which can use combinations of features; and the
+  mixture, the plain average of the two. All use both coins' order books, 24 features.
+  These settings are fixed in advance and not tuned.
+- **Main number**: the average move in the predicted direction for the strongest 1% of calls,
+  before costs. It is what a round trip may cost at most. The spread is not yet deducted.
+- **Perfect prediction** is shown next to it: the average size of all moves, and of the largest 1%.
+- **Choice**: fit on the first 70% of recording 1, and take the holding time (1 to 60 seconds)
+  with the largest main number for the mixture on the remaining 30%.
+- **Test**: fit again on all of recording 1 and measure on recording 2. The mixture is better
+  if its main number at the chosen time beats the linear model's by two standard errors.
+- Recording 2 has been used for earlier tests, so a good result needs a new recording to count.
+
+### 25 December 2026, result: the mixture is not better, and the moves are too small
+
+The rule chose a holding time of 5 seconds for both coins. On recording 2, before costs:
+
+| 5 seconds | Linear | Trees | Mixture | Mixture minus linear | Perfect prediction, all moves |
+|---|---|---|---|---|---|
+| BTC, right | 57.1% | 56.2% | 56.8% | | 100% |
+| BTC, strongest 1% | +0.50 ± 0.32 bps | +0.61 ± 0.16 | **+0.73 ± 0.18** | +0.23 ± 0.32 | 1.9 bps |
+| ETH, right | 58.0% | 57.8% | 57.8% | | 100% |
+| ETH, strongest 1% | +0.43 ± 0.27 bps | +0.38 ± 0.21 | **+0.31 ± 0.26** | -0.12 ± 0.23 | 1.9 bps |
+
+- **The mixture fails the test**: it is not better than the linear model by two standard
+  errors for either coin. Trees find little that the linear model misses in these features.
+- **Even perfect prediction would lose at normal fees.** Always knowing the direction five
+  seconds ahead earns 1.9 bps per trade on average, against a cost of about 20 bps. At 60
+  seconds it is 7.2 bps. Only the rare large moves (largest 1%: 16 to 17 bps at 5 seconds, 48 to
+  49 at 60) come near or exceed the cost, and beyond 10 seconds the models had no clear skill.
+- **Fees needed**: buying and selling together must cost less than about 0.7 (BTC) or 0.3 bps
+  (ETH, not clearly above zero), spread included. That is 0.004% and 0.002% per side.
+- Results for the other holding times were seen too. None is above zero by two standard
+  errors beyond 5 seconds, for any of the three models.
