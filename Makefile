@@ -1,9 +1,13 @@
 # Paths are relative on purpose: the parent folder name contains ':' and a space.
+# macOS keeps these libraries in Homebrew's folders; Linux has them on the default path.
+ifeq ($(shell uname -s),Darwin)
 OPENSSL ?= $(shell brew --prefix openssl@3)
 ZSTD    ?= $(shell brew --prefix zstd)
+LIBINC  := -I$(OPENSSL)/include -I$(ZSTD)/include
+LDFLAGS := -L$(OPENSSL)/lib -L$(ZSTD)/lib
+endif
 CXX      := clang++
-CXXFLAGS := -std=c++20 -O2 -ffp-contract=off -g -Wall -Wextra -Wpedantic -Isrc -I$(OPENSSL)/include -I$(ZSTD)/include
-LDFLAGS  := -L$(OPENSSL)/lib -L$(ZSTD)/lib
+CXXFLAGS := -std=c++20 -O2 -ffp-contract=off -g -Wall -Wextra -Wpedantic -Isrc $(LIBINC) -pthread
 NETLIBS  := -lssl -lcrypto
 HDRS     := $(wildcard src/*.hpp)
 

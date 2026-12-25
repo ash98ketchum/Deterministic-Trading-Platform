@@ -6,6 +6,7 @@
 //   u32 body_len | u8 type | u8 sym_len | i64 wall_ns | i64 mono_ns | sym | payload
 // Integers are little-endian (native on every platform this targets).
 #pragma once
+#include <utility>
 #include <zstd.h>
 
 #include <algorithm>

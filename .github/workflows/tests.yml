@@ -4,10 +4,10 @@ permissions:
   contents: read
 jobs:
   build-and-test:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: brew install openssl@3 zstd
+      - run: sudo apt-get update && sudo apt-get install -y clang libssl-dev libzstd-dev
       - run: make -j3 all
       - run: make test

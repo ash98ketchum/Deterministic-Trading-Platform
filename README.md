@@ -42,7 +42,9 @@ book are written from scratch; the only libraries are OpenSSL (TLS) and zstd
 
 ## Build and run
 
-Needs macOS with the Xcode command line tools, plus `brew install openssl@3 zstd`.
+On macOS: the Xcode command line tools, plus `brew install openssl@3 zstd`.
+On Linux: `apt install make clang libssl-dev libzstd-dev`. Every push is built and tested on
+Linux; the live runs and speed figures here are from macOS.
 
 ```bash
 make -j6 && make test

@@ -6,7 +6,9 @@
 // the strategy's spec, and is checked on loading, so a journal is tied to exactly
 // one model:  shasum -a 256 models/NAME.model
 #pragma once
+#include <cstdlib>
 #include <openssl/evp.h>
+#include <utility>
 
 #include <cinttypes>
 #include <cstdio>
