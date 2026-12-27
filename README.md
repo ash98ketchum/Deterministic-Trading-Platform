@@ -31,6 +31,10 @@ the 24 hours, so predictions cover 12.4 of them. Rules, details and failures:
 simulated variants the price kept moving against them after a fill: about 1 bps of loss per
 trade before any fee.
 
+**A slow trend rule failed its historical test.** Its rules were public before the test, which ran
+once. It returned 2.92% in 570 days, against 4.35% for a constant mix with the same average
+exposure and 14.17% for buy and hold. [Details](#slow-trend-rule-backtest-and-forward-test).
+
 | | |
 |---|---|
 | Reproducibility | A replay of the live run gave the same 355,753 log lines and order-book hash |
@@ -261,6 +265,26 @@ A separate program for daily decisions on BTC and ETH, long or cash, from hourly
 money only: it sends no orders and needs no account. Rules, tests, limits and the exact wording of every
 result are in [research/03_specification.md](research/03_specification.md). Nothing here is a claim that
 the rule works.
+
+**Historical test, 2025-04-01 to 2026-10-22: FAIL.** Simulated money, costs included:
+
+| | Net return | Largest fall | Sharpe ratio |
+|---|---|---|---|
+| Trend rule | 2.92% | 14.93% | 0.24 |
+| Constant mix, same average exposure | 4.35% | 12.87% | 0.36 |
+| Buy and hold, half BTC and half ETH | 14.17% | 61.61% | 0.43 |
+
+The result in the wording that was fixed in advance:
+
+> On past prices, the trend rule did not meet our conditions: the risk-adjusted result was not better than that of the constant mix; the largest fall was not smaller than that of the constant mix. This gives no support for using it. The test is weak, so it does not prove that the rule is useless. The trend rule returned less than buy and hold: 2.92% against 14.17%. [D -0.124, 90% interval -1.080 to +0.834, p = 0.5642 with limit 0.0125; largest fall 14.93% for the rule and 12.87% for the mix; net return 2.92% for the rule and 14.17% for buy and hold; average exposure 17.47% (BTC 11.40%, ETH 6.08%) for the rule and 17.48% (BTC 11.40%, ETH 6.08%) for the mix.]
+
+- The rule also failed to beat the mix in this period in all 19 variants of the fixed robustness list.
+- It did beat the mix from 2018-09-01 to 2025-03-31 (197% against 86%). That is not evidence: the
+  period was already known when the rule was chosen.
+- The rules, code and prices were published as [`freeze-1`](https://github.com/ash98ketchum/Deterministic-Trading-Platform/tree/freeze-1) on 27 December 2026,
+  before the historical test ran. The prices themselves were past and known, so only the forward test is clean.
+- All output, including every variant: [`forward-run` branch](https://github.com/ash98ketchum/Deterministic-Trading-Platform/tree/forward-run/research).
+- In the plan, the forward test starts on 4 January 2027. It has no result yet.
 
 ```bash
 make -j4 build/history build/trend build/trend_tests && ./build/trend_tests
