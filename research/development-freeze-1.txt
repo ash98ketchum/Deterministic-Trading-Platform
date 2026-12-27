@@ -1,0 +1,54 @@
+trend dev  freeze-1 b15f870a195faafb5559bf3f7cbab7d8df8c8650
+Simulated money, costs included. Past or simulated results do not predict the future.
+BTCUSDT  sha256 cec320381574c685cf67bd7f49f799f2e839a45dcb31f6e3ac20f7106023691f
+         80344 candles, 28 gaps (128 hours, longest 33), 4 without volume
+ETHUSDT  sha256 04081c51d10a77ed966c28dd5a69c216ef3e02164db06b3ddeb8d587f0df9654
+         80344 candles, 28 gaps (128 hours, longest 33), 6 without volume
+no data (close carried forward): 0 days BTC, 0 days ETH
+
+2018-09-01 to 2025-03-31, 2404 days
+
+portfolio            net  yearly  volat. Sharpe     MDD  longest  exposure  turnover  fills  fees+slippage  worst day
+S trend rule     196.95%  17.97%  13.46%   1.30  14.80%    936d    16.51%      6.0x   1370         864.74     -4.56%
+M constant mix    85.62%   9.85%  11.54%   0.87  18.69%    838d    16.53%      1.3x   4808         139.05     -6.86%
+V vol. scaling   286.57%  22.79%  24.97%   0.95  35.94%    753d    38.05%      0.8x    122         125.55    -13.39%
+H buy and hold   806.10%  39.74%  71.93%   0.83  76.85%   1114d   100.00%      0.0x      2          10.99    -41.42%
+B Bitcoin only  1069.35%  45.26%  65.29%   0.90  76.63%    846d   100.00%      0.0x      1          10.99    -39.50%
+A200 average    1295.65%  49.21%  50.79%   1.05  62.69%   1006d    57.84%      7.6x     99        3505.17    -24.78%
+Cash               0.00%   0.00%   0.00%   0.00   0.00%      0d     0.00%      0.0x      0           0.00      0.00%
+
+Final sale (in the result, not in fills, turnover, fees or exposure), value and cost:
+  S trend rule            0.00     0.00
+  M constant mix       3075.17     3.38
+  V vol. scaling      14719.35    16.19
+  H buy and hold      90700.68    99.77
+  B Bitcoin only     117051.64   128.76
+  A200 average            0.00     0.00
+  Cash                    0.00     0.00
+average weight in ppm: S 99038 BTC, 66016 ETH; M 99154 BTC, 66100 ETH: inside the tolerance
+Largest order: 0.76676% of the traded value of its candle  WARNING: above 0.1%
+
+result per year      2018     2019     2020     2021     2022     2023     2024     2025
+S trend rule       -2.39%   20.95%   52.86%   26.38%   -6.40%   17.83%   24.61%   -5.26%
+M constant mix     -9.05%   10.80%   36.25%   23.83%  -13.14%   16.15%   13.34%   -4.52%
+V vol. scaling    -21.29%   26.07%   88.62%   43.31%  -27.07%   60.29%   40.79%  -12.44%
+H buy and hold    -50.63%   49.63%  353.35%  190.17%  -66.36%  114.17%   78.59%  -27.54%
+B Bitcoin only    -47.49%   94.31%  301.98%   59.79%  -64.21%  155.61%  121.31%  -11.88%
+A200 average        0.00%   28.55%  154.74%   97.16%   -8.22%   69.19%   66.79%  -16.53%
+Cash                0.00%    0.00%    0.00%    0.00%    0.00%    0.00%    0.00%    0.00%
+(first and last year may be incomplete)
+Settings: lookbacks=5/10/20/30/60/90/150/250/360,target_ppm=250000,window=90,band_percent=20,fee_ppm=1000,slip_ppm=100,late_slip_ppm=0,first_hour=1,shift_hours=0,btc=1,eth=1,cash=10000,min_order=10,max_weight_ppm=500000,btc_step=1000,eth_step=10000
+Journal of S: sha256 513c67dded58b13ee0ab8e5a232a6d97dbc85c5d915c14868a82c119b219e5d4
+Journal of M: sha256 b9646440b91de76a98a9191d0712d6af557ee605f01c9121d3c9ff8f1632e481
+
+Sharpe difference         D  block    90% interval      standard error
+S - M (primary)       +0.424     10   -0.060 to  +0.896           0.289
+S - M (primary)       +0.424     20   -0.065 to  +0.880           0.287
+S - M (primary)       +0.424     60   -0.038 to  +0.832           0.264
+S - V                 +0.348     10   -0.087 to  +0.775           0.260
+S - V                 +0.348     20   -0.076 to  +0.766           0.258
+S - V                 +0.348     60   -0.073 to  +0.734           0.247
+S - H                 +0.462     10   -0.027 to  +0.939           0.294
+S - H                 +0.462     20   -0.030 to  +0.924           0.291
+S - H                 +0.462     60   -0.007 to  +0.874           0.267
+Context only: no p-value and no verdict for this period.

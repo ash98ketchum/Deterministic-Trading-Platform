@@ -1,0 +1,66 @@
+trend historical  freeze-1 b15f870a195faafb5559bf3f7cbab7d8df8c8650
+Simulated money, costs included. Past or simulated results do not predict the future.
+BTCUSDT  sha256 cec320381574c685cf67bd7f49f799f2e839a45dcb31f6e3ac20f7106023691f
+         80344 candles, 28 gaps (128 hours, longest 33), 4 without volume
+ETHUSDT  sha256 04081c51d10a77ed966c28dd5a69c216ef3e02164db06b3ddeb8d587f0df9654
+         80344 candles, 28 gaps (128 hours, longest 33), 6 without volume
+no data (close carried forward): 0 days BTC, 0 days ETH
+
+2025-04-01 to 2026-10-22, 570 days
+
+portfolio            net  yearly  volat. Sharpe     MDD  longest  exposure  turnover  fills  fees+slippage  worst day
+S trend rule       2.92%   1.86%   9.73%   0.24  14.93%    435d    17.47%      8.0x    351         143.01     -3.95%
+M constant mix     4.35%   2.76%   8.53%   0.36  12.87%    381d    17.48%      1.1x   1140          19.28     -2.51%
+V vol. scaling     2.56%   1.63%  24.18%   0.19  37.55%    381d    49.54%      0.8x     17          14.05     -6.92%
+H buy and hold    14.17%   8.86%  54.34%   0.43  61.61%    435d   100.00%      0.5x      2          10.99    -14.55%
+B Bitcoin only    -1.71%  -1.10%  41.73%   0.18  52.97%    381d    99.99%      0.6x      1          10.99    -14.02%
+A200 average      19.48%  12.07%  28.77%   0.54  29.45%    435d    39.86%      6.6x     22         129.52    -10.06%
+Cash               0.00%   0.00%   0.00%   0.00   0.00%      0d     0.00%      0.0x      0           0.00      0.00%
+
+Final sale (in the result, not in fills, turnover, fees or exposure), value and cost:
+  S trend rule         2599.79     2.86
+  M constant mix       1774.01     1.95
+  V vol. scaling       5276.22     5.80
+  H buy and hold      11428.83    12.57
+  B Bitcoin only       9838.15    10.82
+  A200 average        11959.77    13.16
+  Cash                    0.00     0.00
+average weight in ppm: S 113971 BTC, 60757 ETH; M 113976 BTC, 60809 ETH: inside the tolerance
+Largest order: 0.05422% of the traded value of its candle
+
+result per year      2025     2026
+S trend rule        3.57%   -0.64%
+M constant mix      5.18%   -0.79%
+V vol. scaling      7.25%   -4.37%
+H buy and hold     33.92%  -14.74%
+B Bitcoin only      5.93%   -7.21%
+A200 average        7.43%   11.21%
+Cash                0.00%    0.00%
+(first and last year may be incomplete)
+Settings: lookbacks=5/10/20/30/60/90/150/250/360,target_ppm=250000,window=90,band_percent=20,fee_ppm=1000,slip_ppm=100,late_slip_ppm=0,first_hour=1,shift_hours=0,btc=1,eth=1,cash=10000,min_order=10,max_weight_ppm=500000,btc_step=1000,eth_step=10000
+Journal of S: sha256 3f93749924d0206943dfd1d39f182e5b67790782c505d50e2ecc8ae5d131ebbd
+Journal of M: sha256 d4653ab1617d31bc3221892b173f21193f1b09f673572e2e278a600b6e34123b
+
+Sharpe difference         D  block    90% interval      standard error         p
+S - M (primary)       -0.124     10   -1.080 to  +0.834           0.583  0.564244
+S - M (primary)       -0.124     20   -1.044 to  +0.761           0.550  0.555944
+S - M (primary)       -0.124     60   -0.904 to  +0.531           0.437  0.545045
+S - V                 +0.050     10   -0.880 to  +1.001           0.573
+S - V                 +0.050     20   -0.865 to  +0.931           0.545
+S - V                 +0.050     60   -0.723 to  +0.700           0.433
+S - H                 -0.188     10   -1.095 to  +0.736           0.556
+S - H                 -0.188     20   -1.051 to  +0.646           0.517
+S - H                 -0.188     60   -0.908 to  +0.421           0.405
+p = 0.564244 (largest of the three), limit 0.0125
+D with pessimistic costs: -0.187; average weight in ppm: S 113979 BTC, 60760 ETH; M 113984 BTC, 60812 ETH: inside the tolerance
+
+condition: the risk-adjusted result was not better than that of the constant mix
+condition: the largest fall was not smaller than that of the constant mix
+also missing for a pass: the difference is within what chance can produce
+also missing for a pass: the largest fall was not at least a fifth smaller
+also missing for a pass: the advantage disappears with pessimistic costs
+verdict: FAIL
+net return of S: 2.92%
+claim: On past prices, the trend rule did not meet our conditions: the risk-adjusted result was not better than that of the constant mix; the largest fall was not smaller than that of the constant mix. This gives no support for using it. The test is weak, so it does not prove that the rule is useless. The trend rule returned less than buy and hold: 2.92% against 14.17%. [D -0.124, 90% interval -1.080 to +0.834, p = 0.5642 with limit 0.0125; largest fall 14.93% for the rule and 12.87% for the mix; net return 2.92% for the rule and 14.17% for buy and hold; average exposure 17.47% (BTC 11.40%, ETH 6.08%) for the rule and 17.48% (BTC 11.40%, ETH 6.08%) for the mix.]
+counting verdict: FAIL (freeze-1)
+claim so far: On past prices, the trend rule did not meet our conditions: the risk-adjusted result was not better than that of the constant mix; the largest fall was not smaller than that of the constant mix. This gives no support for using it. The test is weak, so it does not prove that the rule is useless. The trend rule returned less than buy and hold: 2.92% against 14.17%. [D -0.124, 90% interval -1.080 to +0.834, p = 0.5642 with limit 0.0125; largest fall 14.93% for the rule and 12.87% for the mix; net return 2.92% for the rule and 14.17% for buy and hold; average exposure 17.47% (BTC 11.40%, ETH 6.08%) for the rule and 17.48% (BTC 11.40%, ETH 6.08%) for the mix.] It is not yet checked whether this result is fragile (section 8). "trend robustness" checks it and gives the final claim.

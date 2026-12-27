@@ -1,0 +1,54 @@
+trend whole  freeze-1 b15f870a195faafb5559bf3f7cbab7d8df8c8650
+Simulated money, costs included. Past or simulated results do not predict the future.
+BTCUSDT  sha256 cec320381574c685cf67bd7f49f799f2e839a45dcb31f6e3ac20f7106023691f
+         80344 candles, 28 gaps (128 hours, longest 33), 4 without volume
+ETHUSDT  sha256 04081c51d10a77ed966c28dd5a69c216ef3e02164db06b3ddeb8d587f0df9654
+         80344 candles, 28 gaps (128 hours, longest 33), 6 without volume
+no data (close carried forward): 0 days BTC, 0 days ETH
+
+2018-09-01 to 2026-10-22, 2974 days
+
+portfolio            net  yearly  volat. Sharpe     MDD  longest  exposure  turnover  fills  fees+slippage  worst day
+S trend rule     205.61%  14.70%  12.83%   1.13  14.94%    936d    16.69%      6.5x   1721        1289.47     -4.56%
+M constant mix    95.31%   8.56%  11.08%   0.80  18.85%    838d    16.71%      1.2x   5948         172.24     -6.92%
+V vol. scaling   311.73%  18.97%  24.84%   0.82  36.22%    753d    40.31%      0.7x    142         174.98    -13.39%
+H buy and hold   896.92%  32.61%  68.33%   0.76  76.85%   1114d   100.00%      0.0x      2          10.99    -41.42%
+B Bitcoin only  1053.28%  35.00%  61.48%   0.80  76.63%    846d   100.00%      0.0x      1          10.99    -39.50%
+A200 average    1567.50%  41.25%  47.37%   0.97  62.69%   1006d    54.40%      7.2x    121        5312.96    -24.78%
+Cash               0.00%   0.00%   0.00%   0.00   0.00%      0d     0.00%      0.0x      0           0.00      0.00%
+
+Final sale (in the result, not in fills, turnover, fees or exposure), value and cost:
+  S trend rule         7719.55     8.49
+  M constant mix       3170.77     3.49
+  V vol. scaling      21181.87    23.30
+  H buy and hold      99792.23   109.77
+  B Bitcoin only     115443.80   126.99
+  A200 average       166917.00   183.61
+  Cash                    0.00     0.00
+average weight in ppm: S 101904 BTC, 65009 ETH; M 102001 BTC, 65087 ETH: inside the tolerance
+Largest order: 0.76676% of the traded value of its candle  WARNING: above 0.1%
+
+result per year      2018     2019     2020     2021     2022     2023     2024     2025     2026
+S trend rule       -2.39%   20.95%   52.86%   26.38%   -6.40%   17.83%   24.61%   -1.87%   -0.64%
+M constant mix     -9.15%   11.04%   36.59%   23.81%  -13.29%   16.40%   13.56%    0.70%   -0.81%
+V vol. scaling    -21.29%   26.07%   88.62%   43.31%  -27.07%   60.29%   40.79%   -4.02%   -2.83%
+H buy and hold    -50.63%   49.63%  353.35%  190.17%  -66.36%  114.17%   78.59%   -8.50%  -12.87%
+B Bitcoin only    -47.49%   94.31%  301.98%   59.79%  -64.21%  155.61%  121.31%   -6.33%   -7.21%
+A200 average        0.00%   28.55%  154.74%   97.16%   -8.22%   69.19%   66.79%  -10.33%   11.21%
+Cash                0.00%    0.00%    0.00%    0.00%    0.00%    0.00%    0.00%    0.00%    0.00%
+(first and last year may be incomplete)
+Settings: lookbacks=5/10/20/30/60/90/150/250/360,target_ppm=250000,window=90,band_percent=20,fee_ppm=1000,slip_ppm=100,late_slip_ppm=0,first_hour=1,shift_hours=0,btc=1,eth=1,cash=10000,min_order=10,max_weight_ppm=500000,btc_step=1000,eth_step=10000
+Journal of S: sha256 b32425abd21e158a9e894081074046edbba2f2be386169f1926db87f8cdf1c39
+Journal of M: sha256 d9a5b41e235500e4f334b36a854b65276b6ba3e0296f75d214dd8fd08de81109
+
+Sharpe difference         D  block    90% interval      standard error
+S - M (primary)       +0.336     10   -0.099 to  +0.756           0.260
+S - M (primary)       +0.336     20   -0.093 to  +0.736           0.253
+S - M (primary)       +0.336     60   -0.065 to  +0.696           0.230
+S - V                 +0.309     10   -0.090 to  +0.700           0.239
+S - V                 +0.309     20   -0.087 to  +0.686           0.234
+S - V                 +0.309     60   -0.065 to  +0.649           0.214
+S - H                 +0.371     10   -0.069 to  +0.800           0.263
+S - H                 +0.371     20   -0.061 to  +0.781           0.256
+S - H                 +0.371     60   -0.033 to  +0.735           0.233
+Context only: no p-value and no verdict for this period.

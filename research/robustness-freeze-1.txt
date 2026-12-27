@@ -1,0 +1,105 @@
+trend robustness  freeze-1 b15f870a195faafb5559bf3f7cbab7d8df8c8650
+Simulated money, costs included. Past or simulated results do not predict the future.
+BTCUSDT  sha256 cec320381574c685cf67bd7f49f799f2e839a45dcb31f6e3ac20f7106023691f
+         80344 candles, 28 gaps (128 hours, longest 33), 4 without volume
+ETHUSDT  sha256 04081c51d10a77ed966c28dd5a69c216ef3e02164db06b3ddeb8d587f0df9654
+         80344 candles, 28 gaps (128 hours, longest 33), 6 without volume
+no data (close carried forward): 0 days BTC, 0 days ETH
+
+group      variant               period              D    MDD S    MDD M     net S  fills
+base       S as specified        development    +0.424   14.80%   18.69%   196.95%   1370
+base       S as specified        historical     -0.124   14.93%   12.87%     2.92%    351
+base       S as specified        whole          +0.336   14.94%   18.85%   205.61%   1721
+lookbacks  without 5 and 10      development    +0.411   16.26%   18.61%   205.72%    440
+lookbacks  without 5 and 10      historical     -0.116   13.97%   12.38%     3.14%    103
+lookbacks  without 5 and 10      whole          +0.326   16.26%   18.64%   215.32%    543
+lookbacks  without 250 and 360   development    +0.461   13.82%   18.65%   216.25%   1353
+lookbacks  without 250 and 360   historical     -0.008   15.25%   13.62%     5.20%    349
+lookbacks  without 250 and 360   whole          +0.383   15.26%   19.02%   232.70%   1702
+lookbacks  all times 0.8         development    +0.390   14.32%   18.83%   186.63%   1647
+lookbacks  all times 0.8         historical     -0.053   15.33%   13.74%     4.30%    414
+lookbacks  all times 0.8         whole          +0.313   15.34%   19.19%   198.95%   2062
+target     20%                   development    +0.433   11.93%   15.21%   142.57%   1375
+target     20%                   historical     -0.124   12.10%   10.40%     2.45%    352
+target     20%                   whole          +0.344   12.10%   15.34%   148.50%   1727
+target     30%                   development    +0.430   17.66%   22.05%   265.36%   1375
+target     30%                   historical     -0.124   17.63%   15.26%     3.35%    352
+target     30%                   whole          +0.341   17.66%   22.22%   277.59%   1727
+window     60 days               development    +0.445   13.84%   18.99%   204.24%   1381
+window     60 days               historical     -0.005   15.12%   13.26%     4.86%    352
+window     60 days               whole          +0.369   15.12%   19.20%   219.03%   1733
+window     120 days              development    +0.434   13.11%   18.55%   199.34%   1371
+window     120 days              historical     -0.123   14.40%   12.54%     2.92%    352
+window     120 days              whole          +0.347   14.40%   18.64%   208.10%   1723
+band       none                  development    +0.420   14.63%   18.54%   190.80%   3078
+band       none                  historical     -0.134   14.84%   12.87%     2.74%    615
+band       none                  whole          +0.329   14.86%   18.72%   198.76%   3841
+band       40%                   development    +0.446   14.29%   18.80%   206.61%   1349
+band       40%                   historical     -0.137   14.93%   12.89%     2.73%    349
+band       40%                   whole          +0.354   14.94%   18.94%   214.99%   1698
+cost       pessimistic           development    +0.396   15.93%   18.76%   187.06%   1370
+cost       pessimistic           historical     -0.187   15.50%   12.93%     1.74%    351
+cost       pessimistic           whole          +0.303   15.93%   18.91%   192.06%   1721
+cost       stress                development    +0.366   17.14%   18.83%   176.55%   1370
+cost       stress                historical     -0.257   16.16%   13.00%     0.45%    351
+cost       stress                whole          +0.267   17.14%   18.99%   177.81%   1721
+fill       d 00:00               development    +0.436   14.63%   18.62%   199.17%   1371
+fill       d 00:00               historical     -0.159   15.11%   12.81%     2.55%    351
+fill       d 00:00               whole          +0.341   15.11%   18.77%   206.79%   1722
+fill       d 02:00               development    +0.414   13.94%   18.67%   195.21%   1371
+fill       d 02:00               historical     -0.134   14.96%   12.89%     2.70%    351
+fill       d 02:00               whole          +0.326   14.96%   18.83%   203.18%   1722
+fill       d+1 01:00             development    +0.494   14.61%   18.66%   203.83%   1373
+fill       d+1 01:00             historical     -0.338   16.28%   12.76%    -0.75%    351
+fill       d+1 01:00             whole          +0.360   16.28%   18.81%   201.55%   1724
+day start  08:00                 development    +0.505   15.23%   19.51%   218.94%   1378
+day start  08:00                 historical     -0.062   13.74%   13.22%     3.89%    302
+day start  08:00                 whole          +0.411   15.23%   19.69%   231.36%   1680
+day start  16:00                 development    +0.596   14.89%   19.94%   257.14%   1367
+day start  16:00                 historical     -0.279   16.54%   13.89%    -0.10%    361
+day start  16:00                 whole          +0.465   16.55%   20.10%   256.80%   1728
+coins      BTC only              development    +0.390    9.94%   11.78%    88.09%    690
+coins      BTC only              historical     -0.213    8.30%    7.56%    -0.64%    182
+coins      BTC only              whole          +0.296    9.94%   12.10%    86.88%    872
+coins      ETH only              development    +0.316    7.71%    8.78%    62.80%    687
+coins      ETH only              historical     -0.061    7.36%    5.77%     3.90%    170
+coins      ETH only              whole          +0.258    7.71%    8.65%    69.14%    857
+bad data   late fill +5000 ppm   development    +0.424   14.80%   18.69%   196.95%   1370
+bad data   late fill +5000 ppm   historical     -0.124   14.93%   12.87%     2.92%    351
+bad data   late fill +5000 ppm   whole          +0.336   14.94%   18.85%   205.61%   1721
+development: D of S is above 0; D <= 0 in 0 of 19 variants
+historical: D of S is not above 0; D <= 0 in 19 of 19 variants
+whole: D of S is above 0; D <= 0 in 0 of 19 variants
+fragile: no
+full claim: On past prices, the trend rule did not meet our conditions: the risk-adjusted result was not better than that of the constant mix; the largest fall was not smaller than that of the constant mix. This gives no support for using it. The test is weak, so it does not prove that the rule is useless. The trend rule returned less than buy and hold: 2.92% against 14.17%. [D -0.124, 90% interval -1.080 to +0.834, p = 0.5642 with limit 0.0125; largest fall 14.93% for the rule and 12.87% for the mix; net return 2.92% for the rule and 14.17% for buy and hold; average exposure 17.47% (BTC 11.40%, ETH 6.08%) for the rule and 17.48% (BTC 11.40%, ETH 6.08%) for the mix.]
+
+other start dates, to 2026-10-22, base costs (n/c: not comparable)
+from 2019-09-01  D   +0.222  MDD   14.94%   19.71%  net S   152.61%  net M    91.79%  fills 1539
+from 2020-09-01  D   +0.203  MDD   14.94%   20.76%  net S   117.55%  net M    71.30%  fills 1337
+from 2021-09-01  D   +0.143  MDD   14.93%   20.50%  net S    30.56%  net M    17.84%  fills 1126
+from 2022-09-01  D   -0.040  MDD   14.94%   15.24%  net S    39.95%  net M    36.22%  fills  925
+from 2023-09-01  D   +0.152  MDD   14.93%   15.73%  net S    43.91%  net M    29.25%  fills  706
+
+parts of the whole-period run                            D    MDD S    MDD M     net S     net M     net H
+year 2018                                           +0.245    3.46%   14.05%    -2.39%    -9.15%   -50.63%
+year 2019                                           +0.538   10.15%   11.03%    20.95%    11.04%    49.63%
+year 2020                                           +0.440    7.40%   11.35%    52.86%    36.59%   353.35%
+year 2021                                           -0.051    8.61%    9.62%    26.38%    23.81%   190.17%
+year 2022                                           -0.382    6.88%   15.07%    -6.40%   -13.29%   -66.36%
+year 2023                                           -0.934    9.23%    3.76%    17.83%    16.40%   114.17%
+year 2024                                           +0.042   11.50%    5.68%    24.61%    13.56%    78.59%
+year 2025                                           -0.237   11.11%    7.90%    -1.87%     0.70%    -8.50%
+year 2026                                           +0.005    5.26%    8.70%    -0.64%    -0.81%   -12.87%
+regime 2018-09-01 2018-12-15 end of the long fall   -0.053    3.46%   14.05%    -3.21%   -13.52%   -62.46%
+regime 2018-12-16 2019-06-26 recovery               -0.249    4.25%    3.84%    35.77%    29.43%   306.71%
+regime 2019-06-27 2020-02-14 false starts, sideways   +0.245   10.16%   11.03%     0.68%    -1.10%   -19.05%
+regime 2020-02-15 2020-03-12 crash                  -0.231    6.45%   11.35%    -6.30%   -11.35%   -57.06%
+regime 2020-03-13 2021-04-13 strong rise            -0.540    7.40%    4.20%    87.85%    67.64%  1511.27%
+regime 2021-04-14 2021-07-20 deep fall              +0.761    8.61%    9.62%    -2.71%    -6.84%   -38.66%
+regime 2021-07-21 2021-11-08 second peak            -1.933    3.93%    4.51%     8.74%    17.24%   151.97%
+regime 2021-11-09 2022-11-21 long fall              -0.525   12.53%   18.85%   -12.46%   -18.56%   -76.85%
+regime 2022-11-22 2025-10-06 long, calmer rise      -0.337   11.50%    8.63%    57.32%    43.02%   457.94%
+regime 2025-10-07 2026-10-22 fall                   -0.448   13.24%   12.49%    -9.92%    -6.67%   -41.61%
+2020-03-12 alone:  S 0.00% M -6.92% H -41.42%
+2022-05-13 alone:  S 0.00% M 0.24% H 1.91%
+2025-10-10 alone:  S -3.96% M -1.55% H -9.65%
