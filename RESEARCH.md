@@ -328,3 +328,10 @@ The rule chose a holding time of 5 seconds for both coins. On recording 2, befor
   (ETH, not clearly above zero), spread included. That is 0.004% and 0.002% per side.
 - Results for the other holding times were seen too. None is above zero by two standard
   errors beyond 5 seconds, for any of the three models.
+
+## Note on the sealed days (27 December 2026)
+
+The days 2026-10-23 to 2026-12-22 stay sealed: no rule of this project has been scored on them. They are no longer
+blind, for two reasons. A market report of this project has printed prices from those days and the results of buy and
+hold up to 26 December 2026. And at the start of the trend rule's forward test their closes will feed its trend models
+and volatility. No return, value or trade of the trend rule for those days will be calculated as a result or printed.

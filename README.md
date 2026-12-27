@@ -37,7 +37,7 @@ trade before any fee.
 | Order-book accuracy | 1 mismatch in 3,118 audits over two long runs, explained and since fixed |
 | Replay speed | 4.5 million recorded events in about 8 seconds, on a laptop |
 | Manual kill switch | 13 ms from request to stop, in one live test |
-| Automated checks | 420, including strategies that send random orders to break the risk limits |
+| Automated checks | 1,431, including strategies that send random orders to break the risk limits |
 
 It uses Binance's public market-data hosts. There is no account, no API key and
 no code that can place an order. The websocket client, JSON reader and order
@@ -254,6 +254,64 @@ What stops the score from being flattering:
 
 None of this proves to an outsider *when* the model was frozen. For that, publish the
 model file or its id (for example in a public Git commit) before the live run starts.
+
+## Slow trend rule: backtest and forward test
+
+A separate program for daily decisions on BTC and ETH, long or cash, from hourly candles. Simulated
+money only: it sends no orders and needs no account. Rules, tests, limits and the exact wording of every
+result are in [research/03_specification.md](research/03_specification.md). Nothing here is a claim that
+the rule works.
+
+```bash
+make -j4 build/history build/trend build/trend_tests && ./build/trend_tests
+```
+
+Prices are scored only after a freeze. First download the past candles and check them:
+
+```bash
+./build/history BTCUSDT 2017-08-18 3353 research/history/BTCUSDT_1h.csv 1h
+./build/history ETHUSDT 2017-08-18 3353 research/history/ETHUSDT_1h.csv 1h
+make trend-data-check
+```
+
+Then commit the code, the documents and both candle files. Only after that commit, set the annotated tag:
+
+```bash
+git add Makefile README.md RESEARCH.md src tests research
+git commit -m "Add slow trend rule"
+git tag -a freeze-1 -m "first version"
+```
+
+The commit time of `freeze-1` plus 8 days is the start of the forward test. From then on every command
+refuses if a guarded file differs from the tag, or if the program was built from other sources. So run the
+test in its own copy, and go on working in this folder:
+
+```bash
+git worktree add -b forward-run <folder> freeze-1
+cd <folder> && make build/trend
+```
+
+Run all commands below in that copy, with the program that was built there.
+
+| Command | What it does |
+|---|---|
+| `./build/trend dev` | Development period, no verdict |
+| `./build/trend historical` | Historical test. A stored result is printed, never overwritten |
+| `./build/trend whole`, `./build/trend robustness` | Whole period; fixed list of 19 variants. Only after `historical` |
+| `./build/trend paper` | One update of the forward test. Run it once a day between 00:05 and 00:55 UTC |
+| `./build/trend report` | Status of the forward test, and its verdict after 730 days |
+| `./build/trend verify` | Recomputes the forward journal and compares every byte |
+
+Results go to `research/`, the forward test to `research/forward/`, and each run adds a line to
+`research/run_log.csv`. The program writes these files; you commit them. It installs no schedule.
+
+To stop the forward test for good, create `data/trend/KILL_FORWARD` **in the copy where the test runs**, with the
+reason in its first line. In any other folder the file has no effect, and nothing warns you. It works at the next
+`trend paper`: the UTC day of that run is the last day of the test, which then counts as failed. `data/KILL` belongs to the recorder and has no effect here.
+
+After an error in the program: correct it, add a test, commit, set `freeze-2` with the reason as its message, build
+again, and repeat the runs. The least favourable verdict of all freezes counts. After day 730, the program of each
+earlier freeze must also write its report; section 6.4 of the specification says how.
 
 ## Known limits
 
